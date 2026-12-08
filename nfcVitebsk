@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFC Витебск — Прайс и заказ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            position: relative;
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0b0b0b;
+            background-image: radial-gradient(circle at 30% 10%, #1a1a1a 0%, #0b0b0b 90%);
+            color: #fff;
+        }
+
+        .fixed-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 40%, rgba(255, 215, 0, 0.05) 0%, transparent 70%);
+        }
+
+        .nfc-text {
+            font-size: clamp(6rem, 20vw, 15rem);
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: linear-gradient(145deg, #f5d742, #b8860b, #8b6508, #f5d742);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3), 0 0 60px rgba(184, 134, 11, 0.2);
+            opacity: 0.35;
+            user-select: none;
+            margin-bottom: 1rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 15px rgba(0, 0, 0, 0.8));
+        }
+
+        .vitebsk-text {
+            font-size: clamp(1.8rem, 6vw, 4rem);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #00aaff;
+            text-shadow:
+                0 0 5px #00aaff,
+                0 0 10px #0088ff,
+                0 0 20px #0066cc,
+                0 0 40px #004499,
+                0 0 80px #002266;
+            opacity: 0.8;
+            user-select: none;
+            line-height: 1.4;
+            animation: neonPulse 3s infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            0% {
+                text-shadow:
+                    0 0 5px #00aaff,
+                    0 0 10px #0088ff,
+                    0 0 20px #0066cc,
+                    0 0 40px #004499,
+                    0 0 80px #002266;
+                opacity: 0.75;
+            }
+            100% {
+                text-shadow:
+                    0 0 8px #00ccff,
+                    0 0 15px #0099ff,
+                    0 0 30px #0077dd,
+                    0 0 60px #0055aa,
+                    0 0 100px #003377;
+                opacity: 0.9;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 5rem auto 4rem;
+            padding: 0 1.5rem;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 1.5rem;
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(184, 134, 11, 0.1);
+        }
+
+        .welcome p {
+            font-size: clamp(1rem, 2.5vw, 1.15rem);
+            line-height: 1.8;
+            color: #ddd;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .welcome .brand {
+            color: #f5d742;
+            font-weight: 700;
+        }
+
+        .price-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .price-header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #f5d742, #b8860b, #f5d742);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        .price-header p {
+            color: #999;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(184, 134, 11, 0.1);
+        }
+
+        .price-table thead {
+            background: linear-gradient(90deg, rgba(184, 134, 11, 0.25), rgba(245, 215, 66, 0.15), rgba(184, 134, 11, 0.25));
+        }
+
+        .price-table th {
+            padding: 1.4rem 1.5rem;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #f5d742;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .price-table td {
+            padding: 1.3rem 1.5rem;
+            font-size: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: #ddd;
+            vertical-align: middle;
+        }
+
+        .price-table tbody tr {
+            transition: background 0.25s ease;
+        }
+
+        .price-table tbody tr:hover {
+            background: rgba(255, 215, 0, 0.06);
+        }
+
+        .price-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .service-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .service-desc {
+            display: block;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.35rem;
+            font-weight: 400;
+        }
+
+        .price-value {
+            font-weight: 700;
+            white-space: nowrap;
+            font-size: 1.15rem;
+        }
+
+        .price-value a {
+            color: #f5d742;
+            text-decoration: none;
+            display: inline-block;
+            padding: 0.4rem 0.9rem;
+            border-radius: 30px;
+            border: 1px solid rgba(245, 215, 66, 0.35);
+            background: rgba(245, 215, 66, 0.08);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .price-value a:hover {
+            background: rgba(245, 215, 66, 0.2);
+            box-shadow: 0 0 18px rgba(245, 215, 66, 0.5);
+            color: #fff;
+        }
+
+        .price-note {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 1rem;
+            color: #00ccff;
+            text-shadow: 0 0 10px rgba(0, 170, 255, 0.4);
+            letter-spacing: 0.03em;
+            line-height: 1.6;
+        }
+
+        .order-section {
+            margin-top: 3.5rem;
+            padding: 2.5rem 1.5rem;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(184, 134, 11, 0.12);
+        }
+
+        .order-section h2 {
+            text-align: center;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #f5d742, #b8860b, #f5d742);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+        }
+
+        .order-form {
+            max-width: 560px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #f5d742;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.95rem 1.1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #777;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #f5d742;
+            box-shadow: 0 0 15px rgba(245, 215, 66, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5d742' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2rem;
+            padding-right: 2.8rem;
+        }
+
+        .form-group select option {
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .order-submit {
+            margin-top: 0.5rem;
+            padding: 1rem 2.8rem;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #0b0b0b;
+            background: linear-gradient(135deg, #f5d742, #b8860b, #f5d742);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(245, 215, 66, 0.4), 0 10px 30px rgba(0, 0, 0, 0.6);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .order-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(245, 215, 66, 0.7), 0 15px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .order-submit:active {
+            transform: translateY(0);
+        }
+
+        .order-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-message {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .form-message.success {
+            display: block;
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .form-message.error {
+            display: block;
+            color: #ff5555;
+            background: rgba(255, 85, 85, 0.1);
+            border: 1px solid rgba(255, 85, 85, 0.3);
+        }
+
+        .contacts {
+            margin-top: 3rem;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 170, 255, 0.1);
+        }
+
+        .contacts h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #00ccff;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 0 12px rgba(0, 170, 255, 0.4);
+        }
+
+        .contacts-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+        }
+
+        .contacts-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 0.7rem 1.4rem;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 170, 255, 0.35);
+            background: rgba(0, 170, 255, 0.08);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .contacts-links a:hover {
+            background: rgba(0, 170, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 170, 255, 0.5);
+        }
+
+        .cta {
+            margin-top: 3.5rem;
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 170, 255, 0.1);
+        }
+
+        .cta p {
+            font-size: clamp(1rem, 2.5vw, 1.15rem);
+            line-height: 1.8;
+            color: #ddd;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 1rem 2.8rem;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #0b0b0b;
+            background: linear-gradient(135deg, #f5d742, #b8860b, #f5d742);
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(245, 215, 66, 0.4), 0 10px 30px rgba(0, 0, 0, 0.6);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(245, 215, 66, 0.7), 0 15px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .cta-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 640px) {
+            .price-table th,
+            .price-table td {
+                padding: 1rem 0.9rem;
+                font-size: 0.9rem;
+            }
+            .price-table th {
+                font-size: 0.7rem;
+            }
+            .price-value {
+                font-size: 1rem;
+            }
+            .price-note,
+            .cta p {
+                font-size: 0.9rem;
+            }
+            .cta-btn,
+            .order-submit {
+                padding: 0.9rem 2rem;
+                font-size: 0.85rem;
+            }
+            .contacts-links a {
+                font-size: 0.9rem;
+                padding: 0.6rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fixed-background">
+        <div class="nfc-text">NFC</div>
+        <div class="vitebsk-text">Витебск</div>
+    </div>
+
+    <div class="container">
+
+        <div class="welcome">
+            <p>
+                Вас приветствует команда <span class="brand">nfcvtb</span>. Через сайт вы можете выбрать или заказать свой дизайн для NFC карт. Если есть вопросы — пишите нашему менеджеру. Спасибо, что выбрали нас!
+            </p>
+        </div>
+
+        <div class="price-header">
+            <h1>Прайс-лист</h1>
+            <p>NFC-решения · Витебск</p>
+        </div>
+
+        <table class="price-table">
+            <thead>
+                <tr>
+                    <th>Позиция</th>
+                    <th>Цена</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <span class="service-name">NFC табличка</span>
+                        <span class="service-desc">Материал: оргстекло</span>
+                    </td>
+                    <td><span class="price-value"><a href="#order" data-card="NFC табличка (оргстекло) — 45 BYN">45 BYN</a></span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="service-name">NFC карта</span>
+                        <span class="service-desc">Материал: оргстекло</span>
+                    </td>
+                    <td><span class="price-value"><a href="#order" data-card="NFC карта (оргстекло) — 35 BYN">35 BYN</a></span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="service-name">NFC карта</span>
+                        <span class="service-desc">Материал: PVC</span>
+                    </td>
+                    <td><span class="price-value"><a href="#order" data-card="NFC карта (PVC) — 45 BYN">45 BYN</a></span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p class="price-note">Так же возможно изготовление NFC карт под ваш заказ</p>
+
+        <div class="order-section" id="order">
+            <h2>Оформление заказа</h2>
+
+            <form class="order-form" id="orderForm"
+                  action="https://formsubmit.co/nfcvtb@gmail.com"
+                  method="POST">
+
+                <input type="hidden" name="_subject" value="Новая заявка с сайта NFC Витебск">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_template" value="table">
+
+                <div class="form-group">
+                    <label for="fio">ФИО</label>
+                    <input type="text" id="fio" name="ФИО" placeholder="Иванов Иван Иванович" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Номер телефона</label>
+                    <input type="tel" id="phone" name="Телефон" placeholder="+375 (29) 123-45-67" required>
+                </div>
+                <div class="form-group">
+                    <label for="card">Какая карта выбрана</label>
+                    <select id="card" name="Позиция" required>
+                        <option value="" disabled selected>Выберите позицию</option>
+                        <option value="NFC табличка (оргстекло) — 45 BYN">NFC табличка (оргстекло) — 45 BYN</option>
+                        <option value="NFC карта (оргстекло) — 35 BYN">NFC карта (оргстекло) — 35 BYN</option>
+                        <option value="NFC карта (PVC) — 45 BYN">NFC карта (PVC) — 45 BYN</option>
+                        <option value="Индивидуальный дизайн">Индивидуальный дизайн</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message">Вопрос или комментарий</label>
+                    <textarea id="message" name="Сообщение" placeholder="Напишите, какой вопрос возник, или уточнения по заказу"></textarea>
+                </div>
+                <button type="submit" class="order-submit" id="submitBtn">Отправить заказ</button>
+                <div class="form-message" id="formMessage"></div>
+            </form>
+        </div>
+
+        <div class="contacts">
+            <h3>Обратная связь</h3>
+            <div class="contacts-links">
+                <a href="tel:+375298272892">📞 +375 29 827-28-92</a>
+                <a href="https://t.me/nfcvtb" target="_blank" rel="noopener">✈️ Telegram @nfcvtb</a>
+            </div>
+        </div>
+
+        <div class="cta">
+            <p>Возникли вопросы? Оставьте заявку на сайте и напишите, какой вопрос возник — наш сотрудник в скором времени свяжется с вами!</p>
+            <a href="#order" class="cta-btn">Оставить заявку</a>
+        </div>
+
+    </div>
+
+    <script>
+        document.querySelectorAll('.price-value a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                var cardValue = this.getAttribute('data-card');
+                var select = document.getElementById('card');
+                for (var i = 0; i < select.options.length; i++) {
+                    if (select.options[i].value === cardValue) {
+                        select.selectedIndex = i;
+                        break;
+                    }
+                }
+            });
+        });
+
+        var form = document.getElementById('orderForm');
+        var messageBox = document.getElementById('formMessage');
+        var submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            var formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(function(response) {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Network response was not ok');
+            })
+            .then(function(data) {
+                messageBox.className = 'form-message success';
+                messageBox.textContent = 'Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в скором времени.';
+                form.reset();
+            })
+            .catch(function(error) {
+                messageBox.className = 'form-message error';
+                messageBox.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами по телефону/Telegram.';
+            })
+            .finally(function() {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить заказ';
+            });
+        });
+    </script>
+
+</body>
+</html>
